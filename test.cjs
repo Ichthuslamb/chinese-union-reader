@@ -1,6 +1,11 @@
 const assert=require('node:assert/strict'),Module=require('node:module')
 const load=Module._load
 Module._load=function(k,...args){return k==='obsidian'?new Proxy({},{get:()=>class{}}):load.call(this,k,...args)}
+const fs=require('node:fs')
+assert.ok(fs.statSync('dist/main.js').size<5000000)
+assert.deepEqual(fs.readFileSync('main.js'),fs.readFileSync('dist/main.js'))
+assert.equal(require('./manifest.json').version,require('./package.json').version)
+assert.doesNotMatch(fs.readFileSync('styles.css','utf8'),/!important|:has\(|text-indent:|text-justify:|box-decoration-break:|text-decoration:/)
 const Plugin=require('./dist/main.js')
 async function check(){
  const p=new Plugin()
@@ -19,6 +24,10 @@ async function check(){
   for(let c=1;c<=book.length;c++){
    chapters++
    const groups=await lib.crossChapter(b,c,3)
+   const secondary=await lib.crossChapter(b,c,2)
+   for(const [key,items] of Object.entries(groups)){
+    assert.deepEqual(secondary[key]||[],items.filter(g=>g[2]===2))
+   }
    for(const [key,items] of Object.entries(groups))for(const [,ids,mask] of items){
     assert.equal(new Set(ids).size,ids.length)
     assert.ok(ids.every(i=>lib.rows[i]&&i!==Number(key)))

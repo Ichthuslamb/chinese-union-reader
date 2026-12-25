@@ -1,0 +1,11 @@
+{
+  "name": "chinese-union-reader",
+  "version": "1.0.1",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node test.cjs"
+  },
+  "devDependencies": {"pako":"2.1.0"}
+}

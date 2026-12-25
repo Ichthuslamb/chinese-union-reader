@@ -1,7 +1,7 @@
 {
   "id": "chinese-union-reader",
   "name": "Chinese Union Bible Reader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.8.10",
   "description": "Read and search the Chinese Union Bible offline, follow cross-references, and insert passages into notes.",
   "author": "Ichthuslamb",

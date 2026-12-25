@@ -185,11 +185,11 @@ class Library{
  async crossChapter(b,c,mask){
   const ts={}
   if(!mask)return ts
-  const [t,o]=await Promise.all([mask&1?this.linkBook(b):{},mask&2?this.cached(this.other,b,3,'o'+b):{}])
+  const [t,o]=await Promise.all([mask&3?this.linkBook(b):{},mask&2?this.cached(this.other,b,3,'o'+b):{}])
   for(let i=this.id(b,c),end=i+this.index[b-1][c-1];i<end;i++){
    const groups=[]
-   if(t[i])groups.push(['',t[i],1])
-   if(o[i])groups.push(['',o[i],2])
+   if((mask&1)&&t[i])groups.push(['',t[i],1])
+   if(o[i])groups.push(['',o[i].map(v=>v<0?t[i][-v-1]:v),2])
    if(mask&4&&this.local?.refs[i])groups.push(['',this.local.refs[i],4])
    if(groups.length)ts[i]=groups
   }
@@ -643,6 +643,7 @@ class Reader extends ItemView{
     if(first){
      while(pos<to&&'“‘「『（《【〈'.includes(text[pos]))prefix.appendText(text[pos++])
     }
+    if(first&&!prefix.hasChildNodes())prefix.parentElement.addClass('cur-empty-prefix')
     styledText(s,text,ranges,pos,to)
     if(ty)para=page.createDiv('cur-line '+(ty==='q'?'cur-poem':''))
     from=to
@@ -847,6 +848,7 @@ class ScopePicker{
  constructor(panel){this.panel=panel}
  open(){
   const owner=this.panel
+  owner.contentEl.addClass('cur-picking')
   this.contentEl=owner.contentEl.createDiv('cur-picker')
   owner.scopeEl.setAttribute('aria-expanded','true')
   this.contentEl.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();this.close();owner.scopeEl.focus()}}
@@ -905,7 +907,7 @@ class ScopePicker{
   }
   update()
  }
- close(){this.dropBooks();this.dropPicker();this.panel.dialog=null;this.panel.scopeEl.setAttribute('aria-expanded','false');this.contentEl.remove()}
+ close(){this.panel.contentEl.removeClass('cur-picking');this.dropBooks();this.dropPicker();this.panel.dialog=null;this.panel.scopeEl.setAttribute('aria-expanded','false');this.contentEl.remove()}
 }
 
 class BibleSearch{

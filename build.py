@@ -1,6 +1,6 @@
 """Rebuild the offline release from the public source archives. Python 3.9+."""
 from pathlib import Path
-import re,struct,zlib,zipfile,collections,json,base64,shutil,hashlib
+import re,struct,zlib,zipfile,collections,json,subprocess,shutil,hashlib
 for record in Path("SHA256SUMS").read_text().splitlines():
     digest,name=record.split()
     assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest,name
@@ -11,7 +11,7 @@ def encode(x):
     return json.dumps(x,ensure_ascii=False,separators=(',',':'))
 payload={}
 def pack(name,items):
-    payload[name]=base64.b64encode(zlib.compress(encode(items).encode(),9)).decode()
+    payload[name]=items
 
 def inline(s):
     s=s.replace('　神','上帝').replace('\\+','\\')
@@ -287,9 +287,27 @@ for i,values in openbible(ids,kjv,targets).items():collect(refs,i,values)
 for prefix,groups in [('t',tsk),('o',refs)]:
     print(prefix,sum(map(len,groups.values())))
     for b in range(1,67):
-        pack(prefix+str(b),{i:list(g) for i,g in groups.items() if coords[i][0]==b})
+        chapter={}
+        for i,g in groups.items():
+            if coords[i][0]!=b:continue
+            if prefix=='t':chapter[i]=list(g)
+            else:
+                # Negative values address the matching TSK row, preserving OpenBible order.
+                shared={v:-j-1 for j,v in enumerate(tsk.get(i,()))}
+                chapter[i]=[shared.get(v,v) for v in g]
+        pack(prefix+str(b),chapter)
+compressed=subprocess.run(['node','-e','''
+const data=JSON.parse(require('node:fs').readFileSync(0,'utf8'))
+const {deflate}=require('pako')
+for(const k of Object.keys(data)){
+ data[k]=Buffer.from(deflate(JSON.stringify(data[k]),{level:9})).toString('base64')
+}
+process.stdout.write(JSON.stringify(data))
+'''],input=encode(payload).encode(),stdout=subprocess.PIPE,check=True).stdout.decode()
 for file in ['styles.css','manifest.json']:shutil.copyfile(file,out/file)
 code=Path('reader.js').read_text()
-bundle="const chapterSizes="+encode(index)+",joined="+encode(aliases)+",packed="+encode(payload)+"\n"
+bundle="const chapterSizes="+encode(index)+",joined="+encode(aliases)+",packed="+compressed+"\n"
 (out/'main.js').write_text("'use strict'\n"+bundle+code)
 print('main.js',len((out/'main.js').read_bytes()))
+assert (out/'main.js').stat().st_size < 5_000_000
+shutil.copyfile(out/'main.js','main.js')

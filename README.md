@@ -33,19 +33,20 @@ Read the Simplified Chinese Union Bible offline in Obsidian. Search by phrase or
 
 ## Privacy and storage
 
-The plugin makes no automatic network requests and sends no analytics. It stores reading position, search history and display preferences locally. Imported JSON is saved in the plugin's vault configuration as `data.json`, which your vault sync service may sync. Importing replaces previous imports. Restore built-in data in settings to remove imported content. Inserting a passage edits the selected note. External attribution links open only on request.
+The Copy action writes selected passages to the clipboard. The plugin never reads the system clipboard. The plugin makes no automatic network requests and sends no analytics. It stores reading position, search history and display preferences locally. Imported JSON is saved in the plugin's vault configuration as `data.json`, which your vault sync service may sync. Importing replaces previous imports. Restore built-in data in settings to remove imported content. Inserting a passage edits the selected note. External attribution links open only on request.
 
 ## Installation and build
 
 For manual installation, download **main.js**, **manifest.json** and **styles.css** from the same [release](https://github.com/Ichthuslamb/chinese-union-reader/releases). Put all three in `.obsidian/plugins/chinese-union-reader/` inside your vault and enable the plugin. Use a recent Obsidian version with the browser DecompressionStream API.
 
-Build using Python 3.9+ and test with Node.js 22 or newer. No package installation or network access is required.
+Build using Python 3.9+ and test with Node.js 22 or newer. Install the pinned build-only compression dependency with npm ci. The installed plugin works offline.
 
 ```sh
-python3 build.py
-node test.cjs
+npm ci --ignore-scripts
+npm run build
+npm test
 ```
 
-The build writes the three release files to `dist/`. Source archives and attribution are documented in [NOTICE.md](NOTICE.md). The build compresses each book separately and embeds the resulting data in main.js. The JavaScript source is in [reader.js](reader.js).
+The build writes the three release files to `dist/` and mirrors main.js at the repository root for verification. Source archives and attribution are documented in [NOTICE.md](NOTICE.md). The build compresses each book separately and embeds the resulting data in main.js. The JavaScript source is in [reader.js](reader.js).
 
 Code copyright © 2026 Ichthuslamb. Licensed under [GPL-3.0-only](LICENSE). Data has separate terms. Developed with AI assistance.

@@ -4,3 +4,5 @@ __pycache__/
 *.db
 *.sqlite
 .env*
+node_modules/
+/main.js
